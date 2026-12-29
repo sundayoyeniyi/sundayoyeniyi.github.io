@@ -1,0 +1,47 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { articlePath, formatArticleDate, getWriting } from '../../lib/writing';
+import type { WritingEntry } from '../../lib/writing';
+
+type Props = { entry: WritingEntry; articles?: never } | { articles: WritingEntry[]; entry?: never };
+
+export const getStaticPaths = (async () => {
+  const articles = await getWriting({ includeDrafts: import.meta.env.DEV });
+
+  if (articles.length === 0) return [];
+
+  return [
+    { params: { slug: undefined }, props: { articles } },
+    ...articles.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } })),
+  ];
+}) satisfies GetStaticPaths;
+
+const { entry, articles } = Astro.props;
+const Content = entry ? (await render(entry)).Content : undefined;
+---
+
+{entry && Content ? (
+  <ArticleLayout data={entry.data}><Content /></ArticleLayout>
+) : (
+  <SiteLayout title="Writing" description="Technical writing by Sunday Oyeniyi on trading software architecture, AI-native engineering, Cloud and DevOps, and engineering excellence.">
+    <section class="measure">
+      <header class="page-intro"><h1>Writing</h1></header>
+      <ul class="article-list" role="list">
+        {articles?.map(({ data }) => (
+          <li>
+            <h2><a href={articlePath(data.slug)}>{data.title}</a></h2>
+            <p class="article-meta">
+              <span>{data.area}</span>
+              <time datetime={data.published}>{formatArticleDate(data.published)}</time>
+              {data.draft && <span>Draft</span>}
+            </p>
+            <p>{data.description}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </SiteLayout>
+)}

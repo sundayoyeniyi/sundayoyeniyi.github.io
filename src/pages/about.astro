@@ -1,0 +1,43 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+---
+
+<SiteLayout
+  title="About"
+  description="Sunday Oyeniyi’s engineering background, technical experience, and approach to building and operating production software."
+>
+  <article class="measure profile-copy">
+    <header class="page-intro">
+      <h1>About</h1>
+      <p class="lede">
+        I’m Sunday Oyeniyi, a software engineer and architect. I work across backend and full-stack
+        engineering, from domain modelling and system design to running software in production.
+      </p>
+    </header>
+
+    <section aria-labelledby="experience">
+      <h2 id="experience">Technical experience</h2>
+      <p>
+        My work includes Java and Spring Boot services, REST APIs, and event-driven systems using
+        Kafka. I build frontend applications with React and TypeScript and work with PostgreSQL,
+        TimescaleDB, and Redis for data and persistence. Docker, Kubernetes, and CI/CD are part of
+        how I deliver and operate that software.
+      </p>
+    </section>
+
+    <section aria-labelledby="practice">
+      <h2 id="practice">How I work</h2>
+      <p>
+        I prefer simple systems with clear boundaries, especially when evolving legacy software.
+        I work with product, platform, data, and operations teams and treat testing, observability,
+        and operational readiness as part of delivery.
+      </p>
+      <p>
+        I use AI-assisted workflows across the software lifecycle. My focus is on clear
+        specifications, repeatable workflows, and keeping engineering decisions reviewable.
+      </p>
+    </section>
+
+    <p><a href="https://github.com/sundayoyeniyi">GitHub profile</a></p>
+  </article>
+</SiteLayout>

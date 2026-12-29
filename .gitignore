@@ -331,3 +331,6 @@ tags
 [._]*.un~
 
 # End of https://www.toptal.com/developers/gitignore/api/macos,intellij+all,vim,jekyll,react,java,node
+
+build/
+.astro/
