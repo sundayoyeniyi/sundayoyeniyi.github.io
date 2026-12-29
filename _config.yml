@@ -1,0 +1,20 @@
+# Keep the README profile as the only branch-published page during migration and rollback.
+exclude:
+  - .astro/
+  - .github/
+  - .gitignore
+  - .idea/
+  - .nvmrc
+  - astro.config.mjs
+  - build/
+  - dist/
+  - docs/
+  - node_modules/
+  - openspec/
+  - package.json
+  - package-lock.json
+  - public/
+  - scripts/
+  - src/
+  - tests/
+  - tsconfig.json

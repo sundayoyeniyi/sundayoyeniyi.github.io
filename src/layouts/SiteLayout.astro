@@ -1,0 +1,51 @@
+---
+import '../styles/global.css';
+import { getWriting } from '../lib/writing';
+
+interface Props {
+  title: string;
+  description: string;
+  type?: 'website' | 'article';
+}
+
+const { title, description, type = 'website' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const pathname = Astro.url.pathname;
+const pageTitle = `${title} | Sunday Oyeniyi`;
+const hasWriting = (await getWriting({ includeDrafts: import.meta.env.DEV })).length > 0;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Sunday Oyeniyi" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="masthead">
+      <div class="shell masthead-inner">
+        <a class="wordmark" href="/" aria-current={pathname === '/' ? 'page' : undefined}>
+          Sunday Oyeniyi
+        </a>
+        <nav aria-label="Primary">
+          <a href="/about/" aria-current={pathname === '/about/' ? 'page' : undefined}>About</a>
+          {hasWriting && (
+            <a href="/writing/" aria-current={pathname === '/writing/' ? 'page' : undefined}>Writing</a>
+          )}
+        </nav>
+      </div>
+    </header>
+    <main class="shell" id="main-content" tabindex="-1">
+      <slot />
+    </main>
+  </body>
+</html>

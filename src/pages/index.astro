@@ -1,0 +1,52 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { focusAreas } from '../lib/focus-areas';
+import { articlePath, formatArticleDate, getWriting } from '../lib/writing';
+
+const featured = (await getWriting()).filter(({ data }) => data.featured).slice(0, 3);
+---
+
+<SiteLayout
+  title="Software Engineer & Architect"
+  description="Sunday Oyeniyi designs and builds production software. His independent work focuses on trading software architecture and AI-native engineering practices."
+>
+  <section class="profile-intro measure" aria-labelledby="profile-name">
+    <h1 id="profile-name">Sunday Oyeniyi</h1>
+    <p class="profile-role">Software Engineer &amp; Architect</p>
+    <p class="lede">
+      I design and build production software across the full lifecycle, from architecture and
+      implementation through deployment, operation, and evolution.
+    </p>
+    <ul class="profile-links" aria-label="Professional links">
+      <li><a href="/about/">About me</a></li>
+      <li><a href="https://github.com/sundayoyeniyi">GitHub</a></li>
+    </ul>
+  </section>
+
+  <section class="content-section" aria-labelledby="focus-heading">
+    <h2 id="focus-heading">Engineering focus</h2>
+    <ul class="focus-grid" role="list">
+      {focusAreas.map(({ name, description }) => (
+        <li>
+          <h3>{name}</h3>
+          <p>{description}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {featured.length > 0 && (
+    <section class="content-section featured-writing" aria-labelledby="featured-heading">
+      <h2 id="featured-heading">Featured writing</h2>
+      <ul class="article-list" role="list">
+        {featured.map(({ data }) => (
+          <li>
+            <h3><a href={articlePath(data.slug)}>{data.title}</a></h3>
+            <time datetime={data.published}>{formatArticleDate(data.published)}</time>
+            <p>{data.description}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</SiteLayout>

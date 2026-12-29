@@ -1,0 +1,28 @@
+---
+import SiteLayout from './SiteLayout.astro';
+import { formatArticleDate } from '../lib/writing';
+import type { WritingEntry } from '../lib/writing';
+
+interface Props {
+  data: WritingEntry['data'];
+}
+
+const { title, description, area, published, updated, draft } = Astro.props.data;
+---
+
+<SiteLayout title={title} description={description} type="article">
+  <article class="measure writing-article">
+    <header class="page-intro">
+      <a href="/writing/">Writing</a>
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
+      <p class="article-meta">
+        <span>{area}</span>
+        <time datetime={published}>{formatArticleDate(published)}</time>
+        {updated && <span>Updated <time datetime={updated}>{formatArticleDate(updated)}</time></span>}
+        {draft && <span>Draft</span>}
+      </p>
+    </header>
+    <div class="prose"><slot /></div>
+  </article>
+</SiteLayout>
