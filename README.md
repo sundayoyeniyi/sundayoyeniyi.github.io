@@ -1,48 +1,19 @@
-## Software Engineer & Architect
+# Sunday Oyeniyi’s professional profile
 
-I design and build production software across the full product lifecycle — from
-architecture and implementation through deployment, operation, and evolution.
+This repository contains the Astro source for my public profile as a Software Engineer & Architect. Trading Software Architecture is my first writing focus.
 
-[View engineering work](https://github.com/sundayoyeniyi?tab=repositories) ·
-[GitHub](https://github.com/sundayoyeniyi)
+[Visit the live profile](https://sundayoyeniyi.github.io/)
 
-## Selected work
+## Local development
 
-### [TradeAlpha](https://github.com/sundayoyeniyi/trade-alpha)
+Install the Node.js version in `.nvmrc` and run these commands from the repository root.
 
-A modular trading platform for broker connectivity, market data, strategy,
-risk, trading, portfolio, ledger, and operator workflows.
+```sh
+nvm use
+npm ci
+npm run dev
+```
 
-Built with Java 21, Spring Boot, React, TypeScript, PostgreSQL/TimescaleDB,
-Redis, and Docker, with explicit domain boundaries, security controls, API
-integration, and layered verification.
+Open the local preview URL that Astro prints. Before opening a pull request, run `npm run validate` and `npm test`.
 
-## Core engineering
-
-### Backend & architecture
-
-Java · Spring Boot · Microservices · Event-driven systems · Kafka · REST APIs
-
-### Frontend
-
-React · TypeScript · Playwright
-
-### Data & persistence
-
-SQL · NoSQL · PostgreSQL · TimescaleDB · Redis
-
-### Infrastructure & delivery
-
-Docker · Kubernetes
-
-### Engineering practices
-
-Architecture · Domain modelling · Testing · CI/CD · Observability · Operations
-
-## How I work
-
-- Prefer simple systems that are understandable, measurable, observable and safe to evolve.
-- Treat testing, observability, and operational readiness as part of delivery.
-- Use AI-assisted workflows to improve the entire software development lifecycle.
-- Collaborate across product, platform, data, and operations teams.
-- Make system boundaries explicit and isolate change, especially when evolving legacy systems.
+See the [authoring guide](docs/authoring.md) for drafting and previewing articles. The [publishing guide](docs/publishing.md) covers GitHub Pages deployment and recovery.
