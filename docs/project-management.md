@@ -24,7 +24,7 @@ Use one GitHub Projects v2 project owned by `sundayoyeniyi`, linked to `sundayoy
 | Status | Built-in. Backlog → Ready → In Progress → In Review → Done. Keep this option order. |
 | Priority | Single select. P0 essential or immediate, P1 high priority, P2 valuable enhancement, P3 optional or exploratory. |
 | Work Type | Single select. Platform, Publication, Case Study, Maintenance. |
-| Target Date | Optional date for the intended delivery or publication. |
+| Target Date | Optional, indicative date for the intended delivery or publication. It is a planning aid, not a commitment. Leave it unset on issues for now. |
 | Milestone, labels, assignee, linked PRs | Built-in repository metadata. |
 
 | Milestone | Horizon in the description |
@@ -35,7 +35,11 @@ Use one GitHub Projects v2 project owned by `sundayoyeniyi`, linked to `sundayoy
 | Architecture & Engineering Excellence | April–May 2027. Architecture, Cloud & DevOps, production engineering and engineering excellence. |
 | Applied AI Engineering & Evolution | June 2027 onwards. Applied AI engineering publications and experiments, including agents, LLM applications and evaluations. |
 
-Leave milestone due dates blank. Preserve existing labels and descriptions. Use the following added labels.
+Plan dates on a rolling basis. Near-term milestones, those being delivered now and next, have a target completion date set as the GitHub due date. Longer-term milestones stay undated until their delivery is close. The Project is public, so a date can read as a delivery commitment, and a missed one shows the milestone as overdue. The public roadmap should show deliberate planning without creating unnecessary pressure.
+
+Review the dated milestones against progress. Move a date when the plan changes, and date the next milestone as its delivery approaches.
+
+Preserve existing labels and descriptions. Use the following added labels.
 
 | Colour | Labels |
 | --- | --- |
