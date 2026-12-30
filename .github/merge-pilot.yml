@@ -1,0 +1,23 @@
+preflight:
+  local_validation:
+    argv:
+      - ./scripts/validate.sh
+    timeout_seconds: 600
+  fast_validation:
+    argv:
+      - ./scripts/validate.sh
+    timeout_seconds: 600
+merge:
+  strategy: merge
+ci:
+  required_check_names:
+    - validate
+cleanup:
+  enabled: true
+  delete_local_branch: true
+  delete_remote_branch: true
+sensitive_paths:
+  - ".github/workflows/**"
+  - ".github/merge-pilot.yml"
+  - "scripts/validate.sh"
+  - ".env*"
