@@ -5,6 +5,7 @@ This repository contains the Astro source for my public profile as a Software En
 [Visit the live profile](https://sundayoyeniyi.github.io/)
 
 Follow website development and technical publishing in [Professional Engineering Hub](https://github.com/users/sundayoyeniyi/projects/4).
+See the [project management guide](docs/project-management.md) for issue intake, delivery, and verification.
 
 ## Local development
 
