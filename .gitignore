@@ -334,3 +334,10 @@ tags
 
 build/
 .astro/
+.playwright-mcp
+.idea
+
+# repository-intelligence-toolkit: begin
+# Graphify generated repository intelligence
+/graphify-out/
+# repository-intelligence-toolkit: end

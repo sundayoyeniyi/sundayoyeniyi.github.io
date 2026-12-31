@@ -1,0 +1,16 @@
+# repository-intelligence-toolkit: generated starter
+# Graphify indexing policy for this repository.
+#
+# Graphify already honours .gitignore. Add only tracked content that must not
+# participate in repository intelligence. Never index secrets or credentials.
+
+.git/
+**/generated/
+**/generated-sources/
+.env
+.env.*
+*.secret
+*.secret.*
+*.pem
+*.key
+*.p12

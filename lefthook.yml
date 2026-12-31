@@ -1,0 +1,12 @@
+post-merge:
+  commands:
+    repository-intelligence:
+      run: repository-intelligence-refresh
+post-checkout:
+  commands:
+    repository-intelligence:
+      run: 'if [ "{3}" = "1" ]; then repository-intelligence-refresh; fi'
+post-commit:
+  commands:
+    repository-intelligence:
+      run: repository-intelligence-refresh
