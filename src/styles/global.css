@@ -237,7 +237,7 @@ h3 {
 }
 
 .prose pre,
-.prose table {
+.prose .table-scroll {
   max-inline-size: 100%;
   overflow-x: auto;
   overflow-wrap: normal;
@@ -248,9 +248,16 @@ h3 {
 }
 
 .prose table {
+  border-collapse: collapse;
+}
+
+/* Raw HTML tables in Markdown get no wrapper, so they still scroll by themselves. */
+.prose table:not(.table-scroll > table) {
   display: block;
   inline-size: max-content;
-  border-collapse: collapse;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overflow-wrap: normal;
 }
 
 .prose th,
