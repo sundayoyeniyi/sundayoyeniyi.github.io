@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'parse5';
 import { stringify } from 'yaml';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
@@ -57,6 +58,26 @@ function passed(result) {
 function failed(result, message) {
   assert.notEqual(result.status, 0);
   assert.match(result.stdout + result.stderr, message);
+}
+
+function* elements(node) {
+  if (node.tagName) yield node;
+  for (const child of node.childNodes ?? []) yield* elements(child);
+}
+
+const attributes = node => Object.fromEntries((node.attrs ?? []).map(({ name, value }) => [name, value]));
+
+function luminance(hex) {
+  const [r, g, b] = [1, 3, 5].map((start) => {
+    const channel = Number.parseInt(hex.slice(start, start + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(foreground, background) {
+  const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
 }
 
 test('an empty collection and a draft-only collection keep Home and About available', (t) => {
@@ -164,4 +185,57 @@ test('candidate checks fail on missing routes, broken links, and draft discovery
   mkdirSync(join(site.dist, 'writing/draft'));
   writeFileSync(join(site.dist, 'writing/draft/index.html'), '<h1>Draft</h1>');
   failed(site.check(), /writing\/draft\/index\.html: draft article path/);
+});
+
+test('code token colours reach 4.5:1 against their background', (t) => {
+  const site = fixture(t);
+  const fence = (language, ...lines) => ['```' + language, ...lines, '```'].join('\n');
+  site.write('code', {}, [
+    fence('ts', '// comment', "import x from 'y';", 'export const n: number = 1;', 'function f(a: Foo) { return a.b(true, null, /re/g, `t ${n}`); }'),
+    fence('diff', '- removed', '+ added', '! changed'),
+    fence('md', '# heading', '**bold** [link](https://example.com)'),
+    fence('', 'plain text'),
+  ].join('\n\n'));
+  passed(site.build());
+
+  const blocks = [...elements(parse(site.read('writing/code/index.html')))].filter(node => node.tagName === 'pre');
+  assert.equal(blocks.length, 4);
+  const colours = new Set();
+  for (const block of blocks) {
+    const inherited = {};
+    for (const node of elements(block)) {
+      const style = attributes(node).style ?? '';
+      const declared = name => style.match(new RegExp(`(?:^|;)\\s*${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
+      const foreground = declared('color');
+      const background = declared('background-color') ?? inherited.background;
+      if (node === block) Object.assign(inherited, { background });
+      if (!foreground) continue;
+      assert(background, `No background colour for ${foreground}`);
+      colours.add(foreground);
+      const ratio = contrast(foreground, background);
+      assert(ratio >= 4.5, `${foreground} on ${background} is ${ratio.toFixed(2)}:1`);
+    }
+  }
+  assert(colours.size > 3, 'Expected highlighted tokens in several colours');
+});
+
+test('tables get focusable, uniquely named scroll regions in each article', (t) => {
+  const site = fixture(t);
+  const table = '| Name | Meaning |\n| --- | --- |\n| one | first |';
+  site.write('two-tables', {}, `${table}\n\nBetween the tables.\n\n${table}`);
+  site.write('one-table', {}, table);
+  passed(site.build());
+  passed(site.check());
+
+  for (const [slug, count] of [['two-tables', 2], ['one-table', 1]]) {
+    const page = [...elements(parse(site.read(`writing/${slug}/index.html`)))];
+    const tables = page.filter(node => node.tagName === 'table');
+    assert.equal(tables.length, count);
+    tables.forEach((node, index) => {
+      assert.equal(node.parentNode.tagName, 'div');
+      assert.deepEqual(attributes(node.parentNode), {
+        class: 'table-scroll', role: 'region', 'aria-label': `Scrollable table ${index + 1}`, tabindex: '0',
+      });
+    });
+  }
 });
