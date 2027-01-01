@@ -1,5 +1,6 @@
 import { globSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { createSatteriMarkdownProcessor } from '@astrojs/markdown-satteri';
 import { XMLParser } from 'fast-xml-parser';
 import { parse } from 'parse5';
 import { parseDocument } from 'yaml';
@@ -9,8 +10,39 @@ const site = new URL('https://sundayoyeniyi.github.io/');
 const output = resolve(process.argv[2] ?? 'dist');
 const writing = resolve(process.argv[3] ?? 'src/content/writing');
 
-function readPublicationState() {
+// Keeps inline payloads and very long addresses out of the validation log.
+function shortSource(src) {
+  // Judge the scheme as a browser does: the URL parser ignores tabs and newlines inside it.
+  const url = URL.parse(src, site);
+  if (url?.protocol === 'data:') {
+    const type = url.pathname.match(/^[\w.+-]{1,40}\/[\w.+-]{1,40}/)?.[0];
+    return `data:${type ?? ''},…`;
+  }
+  return src.length > 80 ? `${src.slice(0, 80)}…` : src;
+}
+
+async function checkImageAlternatives(processor, file, body) {
+  const { code } = await processor.render(body);
+  // parse5 drops images inside select, which browsers can keep, so rename that element.
+  const markup = code.replace(/<(\/?)select\b/gi, '<$1x-select');
+  // Parse as body content, where a stray table tag cannot drop a following image.
+  // With scripting enabled, noscript content is text and its fallback images are missed.
+  const fragments = [parse(`<body>${markup}`, { scriptingEnabled: false })];
+  // A loop over the array also visits the template contents appended to it.
+  for (const fragment of fragments) for (const node of elements(fragment)) {
+    // parse5 keeps the children of a template apart from its child nodes.
+    if (node.content) fragments.push(node.content);
+    if (node.tagName !== 'img') continue;
+    const attributes = Object.fromEntries(node.attrs.map(({ name, value }) => [name, value]));
+    // Astro holds a relative image as a JSON placeholder, with its name lowercased by parse5.
+    const { src, alt } = attributes.__astro_image_ ? JSON.parse(attributes.__astro_image_) : attributes;
+    if (!alt?.trim()) throw new Error(`${file}: image "${shortSource(src ?? '')}" has missing or blank alternative text.`);
+  }
+}
+
+async function readPublicationState() {
   const entries = new Map();
+  const processor = await createSatteriMarkdownProcessor({ syntaxHighlight: false });
   for (const file of globSync('**/*.md', { cwd: writing }).sort()) {
     const source = readFileSync(join(writing, file), 'utf8');
     const match = source.match(/^\uFEFF?---[ \t]*\r?\n([\s\S]*?)^---[ \t]*(?:\r?\n|$)/m);
@@ -26,6 +58,7 @@ function readPublicationState() {
     const previous = entries.get(slug);
     if (previous) throw new Error(`Duplicate article slug "${slug}" in ${previous.file} and ${file}.`);
     entries.set(slug, { file, draft });
+    await checkImageAlternatives(processor, file, source.slice(match[0].length));
   }
   return entries;
 }
@@ -54,8 +87,8 @@ function* elements(node) {
   for (const child of node.childNodes ?? []) yield* elements(child);
 }
 
-function check() {
-  const entries = readPublicationState();
+async function check() {
+  const entries = await readPublicationState();
   const published = [...entries].filter(([, entry]) => !entry.draft);
   const expectedRoutes = new Set(['/', '/about/']);
   if (published.length) expectedRoutes.add('/writing/');
@@ -133,7 +166,7 @@ function check() {
 }
 
 try {
-  check();
+  await check();
 } catch (error) {
   console.error(`Site validation failed: ${error.message}`);
   process.exitCode = 1;

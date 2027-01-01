@@ -45,6 +45,9 @@ function fixture(t) {
     check() {
       return spawnSync(process.execPath, [checker, dist, writing], { encoding: 'utf8' });
     },
+    asset(name, content) {
+      writeFileSync(join(writing, name), content);
+    },
     read(file) {
       return readFileSync(join(dist, file), 'utf8');
     },
@@ -238,4 +241,81 @@ test('tables get focusable, uniquely named scroll regions in each article', (t) 
       });
     });
   }
+});
+
+const pixel = '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>';
+const remote = 'https://example.com/a.png';
+
+test('images without alternative text fail in published and draft articles', (t) => {
+  const site = fixture(t);
+  site.asset('pixel.svg', pixel);
+  site.write('public');
+  passed(site.build());
+  passed(site.check());
+
+  const cases = [
+    [`![](${remote})`, remote],
+    [`![   ](${remote})`, remote],
+    [`![][image]\n\n[image]: ${remote}`, remote],
+    ['![](./pixel.svg)', './pixel.svg'],
+    [`<img src="${remote}">`, remote],
+    [`Text <img src="${remote}" alt=""> text.`, remote],
+    [`<img src="${remote}" alt="  ">`, remote],
+    [`<noscript><img src="${remote}"></noscript>`, remote],
+    [`<template><img src="${remote}"></template>`, remote],
+    [`<select><option><img src="${remote}"></option></select>`, remote],
+    [`<select><button><img src="${remote}"></button></select>`, remote],
+    [`<col><img src="${remote}">`, remote],
+  ];
+  for (const [slug, draft] of [['public', false], ['unpublished', true]]) {
+    for (const [body, source] of cases) {
+      site.write(slug, { draft }, body);
+      failed(site.check(), new RegExp(`${slug}\\.md: image "${source.replaceAll('.', '\\.')}" has missing or blank alternative text`));
+    }
+    site.write(slug, { draft });
+  }
+});
+
+test('image failures omit inline data and shorten long addresses', (t) => {
+  const site = fixture(t);
+  site.write('public');
+  passed(site.build());
+
+  const inline = 'data:image/svg+xml,%3Csvg%3Epayload-marker%3C/svg%3E';
+  const long = `https://example.com/${'a'.repeat(300)}.png`;
+  for (const [source, shown] of [
+    [inline, 'data:image/svg+xml,…'],
+    ['DATA:;base64,payload-marker', 'data:,…'],
+    // The URL parser drops these characters before it reads the scheme.
+    ['da\nta:image/svg+xml,payload-marker', 'data:image/svg+xml,…'],
+    ['d&#9;ata&#10;:image/png;base64,payload-marker', 'data:image/png,…'],
+    ['&#1; data:text/plain,payload-marker', 'data:text/plain,…'],
+    [long, `${long.slice(0, 80)}…`],
+  ]) {
+    site.write('unpublished', { draft: true }, `<img src="${source}">`);
+    const result = site.check();
+    failed(result, /unpublished\.md: image ".*" has missing or blank alternative text/);
+    assert(result.stderr.includes(`image "${shown}"`), result.stderr);
+    assert(!result.stderr.includes('payload-marker') && !result.stderr.includes(long), result.stderr);
+  }
+});
+
+test('described images and image syntax shown as code or commented out pass', (t) => {
+  const site = fixture(t);
+  site.asset('pixel.svg', pixel);
+  const body = [
+    `![A remote diagram](${remote})`,
+    '![A local diagram](./pixel.svg)',
+    `<img src="${remote}" alt="An HTML diagram">`,
+    `<noscript><img src="${remote}" alt="A fallback diagram"></noscript>`,
+    `<template><img src="${remote}" alt="A template diagram"></template>`,
+    `<select><option><img src="${remote}" alt="An option diagram"></option></select>`,
+    `Inline \`![](${remote})\` and \`<img src="${remote}">\`.`,
+    `\`\`\`md\n![](${remote})\n<img src="${remote}">\n\`\`\``,
+    `<!-- <img src="${remote}"> -->`,
+  ].join('\n\n');
+  site.write('public', {}, body);
+  site.write('unpublished', { draft: true }, body);
+  passed(site.build());
+  passed(site.check());
 });
